@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kettenkletterer</title>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#172a45;color:#fbeedb;font:500 18px 'Pixelify Sans',monospace;display:grid;place-items:center;overflow:hidden}
+#wrap{position:relative;width:min(100vw,177.78vh)}canvas{display:block;width:100%;image-rendering:pixelated}
+#menu{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#172a45cc;text-align:center}
+h1{font-size:clamp(30px,7vw,68px);margin:0;color:#f3ae69;text-shadow:4px 4px #8f5253}p{margin:0}
+button,input{font:inherit;padding:8px 18px;border:3px solid #172a45;box-shadow:0 0 0 2px #f3ae69}
+button{background:#8f5253;color:#fbeedb;cursor:pointer;min-width:220px}button:hover,button:focus-visible{background:#c5825f}
+input{width:184px;text-transform:uppercase;text-align:center}[hidden]{display:none!important}
+</style></head><body><div id="wrap"><canvas id="c" width="640" height="360"></canvas>
+<div id="menu"><h1>Kettenkletterer</h1><p>500 Meter nach oben. Ein Fehltritt, und es geht zurück.</p>
+<button id="solo">Solo klettern</button><button id="create">Duo-Raum erstellen</button>
+<input id="code" maxlength="4" placeholder="Code" aria-label="Raum-Code"><button id="join">Duo beitreten</button>
+<p id="msg" role="status"></p><p>A/D laufen, W springen, S sliden, Esc Menü</p></div></div>
+<script src="game.js"></script></body></html>
