@@ -8,9 +8,10 @@ h1{font-size:clamp(30px,7vw,68px);margin:0;color:#f3ae69;text-shadow:4px 4px #8f
 button,input{font:inherit;padding:8px 18px;border:3px solid #172a45;box-shadow:0 0 0 2px #f3ae69}
 button{background:#8f5253;color:#fbeedb;cursor:pointer;min-width:220px}button:hover,button:focus-visible{background:#c5825f}
 input{width:184px;text-transform:uppercase;text-align:center}[hidden]{display:none!important}
+#list{display:flex;flex-direction:column;gap:6px;max-height:22vh;overflow:auto;padding:4px}
 </style></head><body><div id="wrap"><canvas id="c" width="640" height="360"></canvas>
 <div id="menu"><h1>Kettenkletterer</h1><p>500 Meter nach oben. Ein Fehltritt, und es geht zurück.</p>
-<button id="solo">Solo klettern</button><button id="create">Duo-Raum erstellen</button>
-<input id="code" maxlength="4" placeholder="Code" aria-label="Raum-Code"><button id="join">Duo beitreten</button>
+<button id="solo">Solo klettern</button><button id="create">Duo-Lobby erstellen</button>
+<div id="list"></div><button id="go" hidden>Spiel zu zweit starten</button>
 <p id="msg" role="status"></p><p>A/D laufen, W springen, S sliden, Esc Menü</p></div></div>
 <script src="game.js"></script></body></html>
