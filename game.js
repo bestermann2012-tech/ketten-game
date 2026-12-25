@@ -48,10 +48,11 @@ onkeyup=e=>keys[e.code]=0;onblur=()=>keys={};
 
 const active=p=>!(p.type==='blink'&&(T+p.off)%3.4>2.2)&&!(p.broke&&T-p.broke>.6&&T-p.broke<4);
 const puff=(x,y,c,n,s=1)=>{while(n--&&parts.length<150)parts.push({x,y,c,vx:(Math.random()-.5)*2*s,vy:-Math.random()*s,life:25})};
-function hit(vx,vy){if(me.hurt>0)return;me.vx=vx;me.vy=vy;me.hurt=40;me.ground=false;shake=10;puff(me.x,me.y-10,'#ff6b5e',12,2)}
+function hit(vx,vy){if(me.hurt>0)return;me.vx=vx*1.6;me.vy=vy*1.4;me.fall=false;me.limit=1e9;me.slide=0;me.hurt=40;me.ground=false;shake=10;puff(me.x,me.y-10,'#ff6b5e',12,2)}
 const ball=z=>{const a=Math.sin(T*z.sp+z.off)*1.1;return[z.x+Math.sin(a)*60,z.y+Math.cos(a)*60]};
 const drop=z=>{const c=(T+z.off)%2.6;return c<1.4?z.y-110:z.y-110+(c-1.4)**2*180};
-const pipeAt=h=>haz.some(z=>z.k==='pipe'&&me.x+5>z.x&&me.x-5<z.x+z.w&&me.y-h<z.y+18&&me.y>z.y+10);
+const hammer=z=>{const a=Math.sin(T*1.8+z.off)*.9;return[z.x+15+Math.sin(a)*70,z.y-61+Math.cos(a)*70,a]};
+const pipeAt=h=>haz.find(z=>{if(z.k!=='pipe')return false;const[x,y]=hammer(z);return Math.abs(me.x-x)<19&&me.y-h<y+9&&me.y>y-9});
 function step(){
   T=(performance.now()-t0)/1000;const p=me,k=keys;
   const near=plats.filter(q=>q.type==='ground'||Math.abs(q.by-p.y)<420);
@@ -78,8 +79,8 @@ function step(){
     if(p.fall&&q.type!=='ground')continue;
     if(active(q)&&p.x+5>q.x&&p.x-5<q.x+q.w&&oy<=q.y+4&&p.y>=q.y){p.y=q.y;p.vy=0;p.ground=true;p.on=q;p.limit=110;
       if(q.type==='crumble'&&!q.broke)q.broke=T;
-      if(q.type==='spring'){p.vy=-9.5;p.ground=false;p.limit=200;q.boing=T;puff(p.x,p.y,'#8ff0c0',10)}break}}
-  if(p.y>0){p.y=0;p.vy=0;p.ground=true}
+      if(q.type==='spring'&&Math.abs(p.x-q.x-q.w/2)<17){p.vy=-9.5;p.ground=false;p.limit=200;q.boing=T;puff(p.x,p.y,'#8ff0c0',10)}break}}
+  if(p.y>0){p.y=0;p.vy=0;p.ground=true;p.limit=110}
   if(p.ground||held||p.vy<-7){p.peak=p.y;p.fall=false}else{p.peak=Math.min(p.peak,p.y);if(p.y-p.peak>p.limit)p.fall=true}
   if(p.on&&p.on.type==='goal'&&!done&&(!mate||mate.y<=goalY+4))done=T;
   if(p.hurt)p.hurt--;
@@ -91,7 +92,7 @@ function step(){
     if(z.k==='laser'&&(T+z.off)%3<1.1&&Math.abs(p.x-z.x)<60&&p.y>z.y&&p.y-h<z.y)hit(-p.face*5,-3);
     if(z.k==='fan'&&(T+z.off)%4<2&&Math.abs(p.y-8-z.y)<26&&Math.abs(p.x-z.x)<360)p.x+=z.dir*.9;
     if(z.k==='steam'&&(T+z.off)%3<1&&Math.abs(p.x-z.x)<10&&p.y<=z.y+1&&p.y>z.y-50)hit((p.x<z.x?-1:1)*3.5,-6)}
-  if(pipeAt(h))hit(-p.face*5,-2.5);
+  const ham=pipeAt(h);if(ham)hit(p.x<hammer(ham)[0]?-5:5,-3.5);
 }
 
 const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
@@ -144,7 +145,7 @@ function platform(q,cy,z){if(!active(q))return;
   if(q.type==='spring'){const s=T-q.boing<.25?5:0;for(let j=0;j<3;j++)R(x+w/2-9,y-2-j*(2+s/3),18,1,'#cfd3dc');R(x+w/2-12,y-8-s,24,3,'#d9534f')}
   if(q.type==='goal'){glow(320,y-30,120,'#ffd94a88');R(318,y-60,4,60,'#1b1530');for(let i=0;i<8;i++)R(322+i*5,y-60+Math.sin(T*6+i)*3,5,20,i%2?'#1b1530':'#fbeedb')}}
 function hazard(z,cy){const y=z.y-cy;
-  if(z.k==='pipe'){R(z.x+12,y-70,7,70,'#1b1530');R(z.x+14,y-70,3,70,'#8b90a3');R(z.x,y,30,18,'#1b1530');R(z.x+2,y+2,26,14,'#d9534f');for(let i=2;i<26;i+=10)R(z.x+i,y+2,4,14,'#ffd94a');glow(z.x+15,y+9,28,'#ff6b5e44')}
+  if(z.k==='pipe'){const[hx,hy,a]=hammer(z);g.save();g.translate(z.x+15,y-61);g.rotate(-a);R(-4,0,8,62,'#1b1530');R(-2,0,4,62,'#8b90a3');R(-15,61,30,18,'#1b1530');R(-13,63,26,14,'#d9534f');for(let i=-11;i<13;i+=10)R(i,63,4,14,'#ffd94a');g.restore();C(z.x+15,y-61,6,'#1b1530');C(z.x+15,y-61,2,'#cfd3dc');glow(hx,hy-z.y+y,28,'#ff6b5e44')}
   if(z.k==='saw'){R(z.x-z.amp,y,z.amp*2,2,'#1b1530');const x=z.x+Math.sin(T*z.sp)*z.amp;gear(x,y,7,T*9,'#cfd3dc');C(x,y,2,'#1b1530')}
   if(z.k==='mace'){const[x,by]=ball(z);for(let j=0;j<=8;j++)R(z.x+(x-z.x)*j/8-2,y+(by-z.y)*j/8-2,4,4,j%2?'#cfd3dc':'#1b1530');gear(x,by-cy,7,Math.PI/8,'#1b1530');C(x,by-cy,6,'#8b90a3');R(z.x-6,y-4,12,6,'#1b1530')}
   if(z.k==='icicle'){const iy=drop(z)-cy;R(z.x-8,y-118,16,5,'#1b1530');for(let j=0;j<6;j++)R(z.x-6+j,iy-8+j*3,12-j*2,3,'#dff4fa')}
