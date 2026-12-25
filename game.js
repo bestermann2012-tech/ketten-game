@@ -23,7 +23,7 @@ while(-y<GOAL-60){const d=-y/GOAL,z=Math.min(3,d*4|0);i++;
 plats.push({x:0,y:y-44,by:y-44,w:W,type:'goal'});}
 const goalY=plats.at(-1).y;
 
-let ws,mode=null,id=0,me,mate,T=0,t0=0,done=0,keys={},parts=[],cam=-H+40,shake=0;
+let F=1,ws,mode=null,id=0,me,mate,T=0,t0=0,done=0,keys={},parts=[],cam=-H+40,shake=0;
 const spawn=i=>({x:290+i*40,y:0,vx:0,vy:0,ground:true,slide:0,face:1,peak:0,fall:false,hurt:0,on:null,limit:110,sq:0,was:true,run:0});
 function start(m,i=0){mode=m;id=i;me=spawn(i);mate=m==='duo'?spawn(1-i):null;t0=performance.now();done=0;cam=-H+40;parts=[];plats.forEach(p=>p.broke=0);$('menu').hidden=true;document.activeElement.blur()}
 function send(m){ws&&ws.readyState===1&&ws.send(JSON.stringify(m))}
@@ -94,20 +94,20 @@ function step(){
   if(pipeAt(h))hit(-p.face*5,-2.5);
 }
 
-const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
 const C=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()};
 const cache={},pre=(key,size,paint)=>{if(!cache[key]){const c=document.createElement('canvas');c.width=c.height=size;paint(c.getContext('2d'),size/2);cache[key]=c}return cache[key]};
 const glow=(x,y,r,col)=>g.drawImage(pre(col,64,(c,h)=>{const q=c.createRadialGradient(h,h,0,h,h,h);q.addColorStop(0,col);q.addColorStop(1,'transparent');c.fillStyle=q;c.fillRect(0,0,h*2,h*2)}),x-r,y-r,r*2,r*2);
 function sprite(p,i,cy){
-  if(p.ground&&!p.was){p.sq=9;puff(p.x,p.y,'#fbeedb',7)}p.was=p.ground;if(p.sq)p.sq--;
-  const run=p.ground&&Math.abs(p.vx)>.3;if(run)p.run+=.22;
+  if(p.ground&&!p.was){p.sq=9;puff(p.x,p.y,'#fbeedb',7)}p.was=p.ground;p.sq=Math.max(0,p.sq-F);
+  const run=p.ground&&Math.abs(p.vx)>.3;if(run)p.run+=.22*F;
   const s=run?Math.sin(p.run):0,air=!p.ground,up=air&&p.vy<0,b=run?-Math.abs(Math.cos(p.run)):air?0:Math.sin(T*3+i)>.3?1:0;
   const vest=i?'#4f7d8c':'#8a6f78',coat=i?'#2f4f63':'#70505c',hair='#f7ecd9',skin='#f2ae6c';
   const l=air?(up?-3:0):Math.max(0,s)*-3,r=air?(up?-1:-3):Math.max(0,-s)*-3,arm=air?-6:s*3;
   const P=[[-4+s*3,-5+l,3,5,coat],[1-s*3,-5+r,3,5,coat],[-7-arm*.3,-10+b+arm*.5,3,5,'#6e3b48'],
     [-4,-11+b,9,7,vest],[-1,-11+b,3,5,'#fbeedb'],[-4,-6+b,9,2,coat],[4+arm*.3,-10+b-arm*.5,3,5,'#fbeedb'],
     [-5,-19+b,11,8,skin],[-6,-22+b,12,5,hair],[-7,-19+b,4,7,hair],[-3,-23+b,6,2,hair],[3,-19+b,3,3,hair]];
-  g.save();g.translate(Math.round(p.x),Math.round(p.y-cy));g.scale(p.face<0?-1:1,1);
+  g.save();g.translate(p.x,p.y-cy);g.scale(p.face<0?-1:1,1);
   const q=p.sq/40;if(p.slide)g.scale(1.3,.55);else g.scale(1+q-(air?.08:0),1-q+(air?.1:0));
   const flap=Math.sin(T*14+i*2);
   for(let j=0;j<5;j++)R(-6-j*3,-13+b+(air?p.vy*j*.3:j*(run?0:1.4))+flap*j*.4,4,3,i?'#57c4b8':'#d9534f');
@@ -156,9 +156,9 @@ function hazard(z,cy){const y=z.y-cy;
     if(c<1)for(let i=0;i<9;i++)C(z.x+Math.sin(T*20+i)*3,y-8-i*5,4+i*.6,'#fbeedb');else if(c>2.5)C(z.x,y-7-T*20%5,3,'#fbeedb');g.globalAlpha=1}}
 function draw(){
   const a=me||{x:320,y:-900-Math.sin(performance.now()/6000)*700};if(!me)T=performance.now()/1000;
-  cam+=(Math.min(-H+40,Math.max(goalY-200,a.y-210))-cam)*.15;if(a.y-cam>H-30||a.y-cam<20)cam=Math.min(-H+40,a.y-210);
-  const cy=Math.round(cam),z=Math.min(3,Math.max(0,-a.y/GOAL*4|0)),on=y=>y-cy>-130&&y-cy<H+130;
-  g.save();if(shake){shake--;g.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake)}
+  cam+=(Math.min(-H+40,Math.max(goalY-200,a.y-210))-cam)*(1-Math.pow(.85,F));if(a.y-cam>H-30||a.y-cam<20)cam=Math.min(-H+40,a.y-210);
+  const cy=cam,z=Math.min(3,Math.max(0,-a.y/GOAL*4|0)),on=y=>y-cy>-130&&y-cy<H+130;
+  g.save();if(shake>0){shake-=F;g.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake)}
   background(cy,z);
   for(const q of plats)if(on(q.by))platform(q,cy,Math.min(3,Math.max(0,-q.by/GOAL*4|0)));
   for(const h of haz)if(on(h.y))hazard(h,cy);
@@ -166,17 +166,32 @@ function draw(){
       for(let i=0;i<=18;i++){const s=i/18,x=a.x+(mate.x-a.x)*s,y=a.y+(mate.y-a.y)*s-8+Math.sin(s*Math.PI)*sag-cy;R(x-3,y-2,6,5,'#1b1530');R(x-2,y-1,4,3,i%2?'#cfd3dc':'#8b90a3')}
       sprite(mate,1-id,cy)}
     sprite(me,id,cy)}
-  parts=parts.filter(p=>--p.life>0);for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.04;g.globalAlpha=p.life/25;R(p.x,p.y-cy,3,3,p.c)}g.globalAlpha=1;
+  parts=parts.filter(p=>(p.life-=F)>0);for(const p of parts){p.x+=p.vx*F;p.y+=p.vy*F;p.vy+=.04*F;g.globalAlpha=p.life/25;R(p.x,p.y-cy,3,3,p.c)}g.globalAlpha=1;
   g.restore();
   if(!mode)return;
   const m=Math.max(0,-me.y/M|0);g.font='700 16px "Pixelify Sans",monospace';R(18,8,230,30,'#172a45dd');R(24,31,218,3,'#ffffff33');R(24,31,218*Math.min(1,-me.y/-goalY),3,'#f3ae69');
   g.fillStyle='#fbeedb';g.fillText(`${m} m / 500 m   ${ZONES[z][0]}`,26,25);
   if(done){R(120,140,400,60,'#172a45');g.fillStyle='#ffd94a';g.fillText(`Geschafft in ${done/60|0} min ${done%60|0} s! Esc fürs Menü`,160,175)}
 }
-let last=performance.now(),acc=0,n=0;
-function loop(now){requestAnimationFrame(loop);acc=Math.min(100,acc+now-last);last=now;
-  if(acc<1000/60)return;
-  while(acc>=1000/60){acc-=1000/60;if(!mode)continue;step();
-    if(mate&&++n%3===0&&ws&&ws.readyState===1){const{x,y,vx,vy,face,ground,slide}=me;ws.send(JSON.stringify({t:'s',T,p:{x,y,vx,vy,face,ground,slide}}))}}
-  if(!mode)me=null;draw()}
+let last=performance.now(),acc=0,n=0,px=0,py=0;
+const STEP=1000/60;
+// zeichnet den Stand zwischen zwei Physikschritten, der Mitspieler wird weich nachgeführt
+function render(){
+  if(!mode){me=null;return draw()}
+  const b=1-acc/STEP,real={x:me.x,y:me.y,T},moved=plats.filter(q=>q.dx||q.dy).map(q=>[q,q.x,q.y]);
+  if(Math.hypot(me.x-px,me.y-py)<30){me.x-=(me.x-px)*b;me.y-=(me.y-py)*b}
+  for(const[q]of moved){q.x-=q.dx*b;q.y-=q.dy*b}
+  T-=b/60;
+  let net;if(mate){net={x:mate.x,y:mate.y};const k=1-Math.pow(.65,F);
+    if(mate.rx===undefined||Math.hypot(mate.x-mate.rx,mate.y-mate.ry)>120){mate.rx=mate.x;mate.ry=mate.y}
+    mate.rx+=(mate.x-mate.rx)*k;mate.ry+=(mate.y-mate.ry)*k;mate.x=mate.rx;mate.y=mate.ry}
+  draw();
+  me.x=real.x;me.y=real.y;T=real.T;for(const[q,x,y]of moved){q.x=x;q.y=y}
+  if(net){mate.x=net.x;mate.y=net.y}}
+function loop(now){requestAnimationFrame(loop);const dt=Math.max(0,Math.min(100,now-last));last=now;F=dt/STEP;acc+=dt;
+  // kleine Schwankungen der Bildrate ausgleichen
+  if(Math.abs(acc-STEP)<2)acc=STEP;
+  while(acc>=STEP){acc-=STEP;if(!mode)continue;px=me.x;py=me.y;step();
+    if(mate&&++n%2===0){const{x,y,vx,vy,face,ground,slide}=me;send({t:'s',T,p:{x,y,vx,vy,face,ground,slide}})}}
+  render()}
 requestAnimationFrame(loop);
